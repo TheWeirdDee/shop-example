@@ -1,0 +1,30 @@
+name: Midstep
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, midstep]
+    timeout-minutes: 15
+    defaults:
+      run:
+        # This opts the job in. Steps with "run" are covered.
+        shell: /opt/midstep/bin/midstep-shell {0}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Start the service
+        run: |
+          nohup npm start >service.log 2>&1 &
+          npm run --silent seed
+      - name: Test
+        run: npm test
